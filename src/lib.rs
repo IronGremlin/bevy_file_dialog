@@ -76,7 +76,7 @@ use bevy_app::prelude::*;
 use bevy_derive::Deref;
 use bevy_ecs::prelude::*;
 use bevy_tasks::prelude::*;
-use bevy_winit::{EventLoopProxy, EventLoopProxyWrapper, WakeUp};
+use bevy_winit::{EventLoopProxy, EventLoopProxyWrapper, WinitUserEvent};
 use crossbeam_channel::{bounded, Receiver, Sender};
 use rfd::AsyncFileDialog;
 
@@ -244,7 +244,6 @@ pub struct DialogFileLoaded<T: LoadContents> {
 
     marker: PhantomData<T>,
 }
-
 /// Event that gets sent when user closes file load dialog without picking any file.
 #[derive(Message)]
 pub struct DialogFileLoadCanceled<T: LoadContents>(PhantomData<T>);
@@ -402,7 +401,7 @@ impl FileDialog<'_, '_, '_> {
                 .clone();
 
             let event_loop_proxy = world
-                .get_resource::<EventLoopProxyWrapper<WakeUp>>()
+                .get_resource::<EventLoopProxyWrapper>()
                 .map(|proxy| EventLoopProxy::clone(&**proxy));
 
             AsyncComputeTaskPool::get()
@@ -441,7 +440,7 @@ impl FileDialog<'_, '_, '_> {
                 .clone();
 
             let event_loop_proxy = world
-                .get_resource::<EventLoopProxyWrapper<WakeUp>>()
+                .get_resource::<EventLoopProxyWrapper>()
                 .map(|proxy| EventLoopProxy::clone(&**proxy));
 
             AsyncComputeTaskPool::get()
@@ -482,7 +481,7 @@ impl FileDialog<'_, '_, '_> {
                 .clone();
 
             let event_loop_proxy = world
-                .get_resource::<EventLoopProxyWrapper<WakeUp>>()
+                .get_resource::<EventLoopProxyWrapper>()
                 .map(|proxy| EventLoopProxy::clone(&**proxy));
 
             AsyncComputeTaskPool::get()
@@ -576,7 +575,7 @@ impl EntityFileDialog<'_, '_> {
                     .clone();
 
                 let event_loop_proxy = world
-                    .get_resource::<EventLoopProxyWrapper<WakeUp>>()
+                    .get_resource::<EventLoopProxyWrapper>()
                     .map(|proxy| EventLoopProxy::clone(&**proxy));
 
                 AsyncComputeTaskPool::get()
@@ -628,7 +627,7 @@ impl EntityFileDialog<'_, '_> {
                     .clone();
 
                 let event_loop_proxy = world
-                    .get_resource::<EventLoopProxyWrapper<WakeUp>>()
+                    .get_resource::<EventLoopProxyWrapper>()
                     .map(|proxy| EventLoopProxy::clone(&**proxy));
 
                 AsyncComputeTaskPool::get()
@@ -678,7 +677,7 @@ impl EntityFileDialog<'_, '_> {
                     .clone();
 
                 let event_loop_proxy = world
-                    .get_resource::<EventLoopProxyWrapper<WakeUp>>()
+                    .get_resource::<EventLoopProxyWrapper>()
                     .map(|proxy| EventLoopProxy::clone(&**proxy));
 
                 AsyncComputeTaskPool::get()
@@ -750,10 +749,10 @@ impl<'w> EntityFileDialogExt<'w> for EntityCommands<'w> {
 
 /// A struct to send a WakeUp event to winit when dropped (i.e., when the scope
 /// ends).
-struct WakeUpOnDrop<'a>(&'a EventLoopProxy<WakeUp>);
+struct WakeUpOnDrop<'a>(&'a EventLoopProxy<WinitUserEvent>);
 
 impl Drop for WakeUpOnDrop<'_> {
     fn drop(&mut self) {
-        self.0.send_event(WakeUp).unwrap();
+        self.0.send_event(WinitUserEvent::WakeUp).unwrap();
     }
 }
